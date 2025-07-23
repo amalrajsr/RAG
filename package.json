@@ -1,0 +1,21 @@
+{
+  "name": "lanchain",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node index.js"
+  },
+  "dependencies": {
+    "@langchain/community": "^0.3.49",
+    "@langchain/core": "^0.3.65",
+    "@langchain/mongodb": "^0.1.0",
+    "@qdrant/js-client-rest": "^1.15.0",
+    "dotenv": "^16.4.5",
+    "ml-distance": "^4.0.1",
+    "mongodb": "^6.18.0",
+    "pdf-parse": "^1.1.1",
+    "readline-sync": "^1.4.10"
+  }
+}
