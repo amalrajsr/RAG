@@ -41,29 +41,67 @@ export const splitDocuments = async (docs) => {
   return splitDocs;
 };
 
-
-export const connectWithDb= async()=>{
-  try{
+export const connectWithDb = async () => {
+  try {
     const mongoClient = new MongoClient(process.env.MONGO_URI || "", {
-    driverInfo: { name: "langchainjs" },
-  });
-  await mongoClient.connect();
-  console.log("Connected to MongoDB");
-  const collection = mongoClient.db("langchain").collection("memory");
-  
-  // generate a new sessionId string
-  const sessionId = readlineSync.question("Enter your name: ");
-  
-  const memory = new BufferMemory({
-    chatHistory: new MongoDBChatMessageHistory({
-      collection,
-      sessionId,
-    }),
-  });
-  return memory;
-  }
-  catch(error){
+      driverInfo: { name: "langchainjs" },
+    });
+    await mongoClient.connect();
+    console.log("Connected to MongoDB");
+    const collection = mongoClient.db("langchain").collection("memory");
+
+    // generate a new sessionId string
+    const sessionId = readlineSync.question("Enter your name: ");
+
+    const memory = new BufferMemory({
+      chatHistory: new MongoDBChatMessageHistory({
+        collection,
+        sessionId,
+      }),
+    });
+    return memory;
+  } catch (error) {
     console.log(error);
     return null;
   }
-}
+};
+
+export const connectWithTerminal = async (memory, retrievalChain) => {
+  while (true) {
+    try {
+      const history = await memory.chatHistory.getMessages();
+      console.log(`\n Ask a question, or type 'exit' to quit`);
+      const question = readlineSync.question("\n> ");
+      if (question.toLowerCase() === "exit") break;
+      const result = await retrievalChain.invoke({
+        question,
+        chat_history: history,
+      });
+      console.log(`\n ${result}`);
+
+      // Save the interaction to memory
+      await memory.saveContext({ input: question }, { output: result });
+    } catch (error) {
+      console.log(error);
+      break;
+    }
+  }
+};
+
+export const TEMPLATE_STRING = `You are an experienced researcher, 
+expert at interpreting and answering questions based on provided sources.
+Using the provided chat history, answer the user's question 
+to the best of your ability using the provided context and chat history. 
+Be verbose!
+
+<chat_history>
+{chat_history}
+</chat_history>
+
+<context>
+{context}
+</context>
+
+Now, answer this question using the above context:
+
+{question}`;
